@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Certia — Técnicos de cómputo verificados en Trujillo</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: { extend: { colors: {
+        navy: { 50:'#f0f4f8', 100:'#dce8f1', 200:'#b9d1e3', 600:'#1e3a5f', 700:'#172d4a' }
+      }}}
+    }
+  </script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+    * { font-family: 'Inter', sans-serif; box-sizing: border-box; }
+    .spin { animation: spin 1s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .fade-in { animation: fadeIn .25s ease; }
+    @keyframes fadeIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
+    .averia-btn { transition: all .15s; }
+    .averia-btn.selected { background:#1e3a5f; color:white; border-color:#1e3a5f; }
+  </style>
+</head>
+<body class="bg-gray-50">
+
+<!-- ══════════════════════════════════════════════════════
+     PANTALLA 1 — LANDING
+══════════════════════════════════════════════════════ -->
+<div id="s-landing" class="fade-in">
+  <div class="min-h-screen bg-navy-600 flex flex-col max-w-lg mx-auto">
+    <div class="flex-1 flex flex-col items-center justify-center px-6 pt-14 pb-10">
+
+      <!-- Logo -->
+      <div class="mb-8 text-center">
+        <div class="w-20 h-20 bg-white/10 rounded-3xl flex items-center justify-center mx-auto mb-4">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          </svg>
+        </div>
+        <h1 class="text-4xl font-black text-white tracking-tight">Certia</h1>
+        <p class="text-blue-200 text-sm mt-1 font-medium">Trujillo · Técnicos de confianza</p>
+      </div>
+
+      <!-- Headline -->
+      <div class="text-center mb-10 max-w-xs">
+        <h2 class="text-xl font-bold text-white leading-tight">
+          Técnicos de cómputo verificados a domicilio en Trujillo
+        </h2>
+        <p class="text-blue-200 text-sm mt-2 leading-relaxed">
+          Laptops, PCs, redes y software.<br>Identidad verificada, puntualidad garantizada.
+        </p>
+      </div>
+
+      <!-- Trust indicators -->
+      <div class="flex justify-center gap-8 mb-10">
+        <div class="flex flex-col items-center gap-1 text-center">
+          <span class="text-3xl">🪪</span>
+          <span class="text-xs text-blue-200 leading-tight max-w-16">Identidad verificada</span>
+        </div>
+        <div class="flex flex-col items-center gap-1 text-center">
+          <span class="text-3xl">💻</span>
+          <span class="text-xs text-blue-200 leading-tight max-w-16">Técnicos certificados</span>
+        </div>
+        <div class="flex flex-col items-center gap-1 text-center">
+          <span class="text-3xl">🛡️</span>
+          <span class="text-xs text-blue-200 leading-tight max-w-16">Garantía de trabajo</span>
+        </div>
+      </div>
+
+      <!-- CTAs -->
+      <div class="w-full max-w-sm space-y-3">
+        <button onclick="go('s-form')"
+          class="w-full bg-white text-navy-600 py-4 rounded-2xl font-black text-base shadow-xl active:scale-95 transition-transform">
+          Solicitar mi técnico ahora →
+        </button>
+        <button onclick="go('s-estado')"
+          class="w-full text-white/60 text-sm py-2 text-center underline-offset-2 hover:text-white/90 transition-colors">
+          Ya hice una solicitud — Ver estado
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     PANTALLA 2 — FORMULARIO (CTA 1)
+══════════════════════════════════════════════════════ -->
+<div id="s-form" class="hidden fade-in min-h-screen bg-gray-50">
+  <div class="max-w-lg mx-auto">
+
+    <!-- Header -->
+    <div class="bg-navy-600 px-5 pt-14 pb-6">
+      <button onclick="go('s-landing')" class="w-9 h-9 bg-white/20 rounded-full flex items-center justify-center text-white mb-4 text-lg">←</button>
+      <h1 class="text-white text-xl font-black">Solicitar técnico</h1>
+      <p class="text-blue-200 text-sm mt-0.5">Cuéntanos qué necesitas y te asignamos uno</p>
+    </div>
+
+    <form id="req-form" onsubmit="submitForm(event)" class="px-5 py-5 space-y-4 pb-10">
+
+      <!-- Tipo de avería -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm">
+        <p class="text-xs font-bold text-gray-500 uppercase tracking-wide mb-3">¿Qué necesitas reparar?</p>
+        <div id="averia-list" class="space-y-2"></div>
+      </div>
+
+      <!-- Fecha y hora -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm">
+        <p class="text-xs font-bold text-gray-500 uppercase tracking-wide mb-3">Fecha y hora preferida</p>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-gray-400 mb-1">Fecha</label>
+            <input type="date" id="f-fecha" required
+              class="w-full px-3 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-navy-600" />
+          </div>
+          <div>
+            <label class="block text-xs text-gray-400 mb-1">Hora</label>
+            <select id="f-hora" required
+              class="w-full px-3 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-navy-600">
+              <option value="">Elegir</option>
+              <option>08:00</option><option>09:00</option><option>10:00</option>
+              <option>11:00</option><option>12:00</option><option>13:00</option>
+              <option>14:00</option><option>15:00</option><option>16:00</option>
+              <option>17:00</option><option>18:00</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Datos personales -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm space-y-3">
+        <p class="text-xs font-bold text-gray-500 uppercase tracking-wide">Tus datos de contacto</p>
+        <input type="text" id="f-nombre" placeholder="Nombre completo" required
+          class="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-navy-600" />
+        <input type="tel" id="f-telefono" placeholder="Celular (9XXXXXXXX)" required pattern="[0-9]{9}"
+          class="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-navy-600" />
+        <input type="text" id="f-direccion" placeholder="Dirección donde se hará el servicio" required
+          class="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-navy-600" />
+      </div>
+
+      <!-- Submit -->
+      <button type="submit" id="btn-submit"
+        class="w-full bg-navy-600 text-white py-4 rounded-2xl font-black text-base shadow-xl disabled:opacity-40 active:bg-navy-700 transition-colors">
+        Enviar mi solicitud →
+      </button>
+      <p class="text-center text-xs text-gray-400">Te contactaremos por WhatsApp para confirmar tu servicio</p>
+    </form>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     PANTALLA 3 — CONFIRMACIÓN (CTA 2)
+══════════════════════════════════════════════════════ -->
+<div id="s-confirmacion" class="hidden fade-in min-h-screen bg-gray-50 flex flex-col items-center justify-center px-5 py-16">
+  <div class="max-w-sm w-full text-center">
+    <div class="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-5 text-4xl">✓</div>
+    <h2 class="text-2xl font-black text-gray-900">¡Solicitud enviada!</h2>
+    <p class="text-gray-500 text-sm mt-2 leading-relaxed max-w-xs mx-auto">
+      Recibimos tu requerimiento. Nuestro equipo te asignará el técnico más adecuado y te contactará pronto por WhatsApp.
+    </p>
+
+    <!-- Resumen -->
+    <div class="bg-white rounded-2xl shadow-sm p-5 mt-6 text-left space-y-3.5">
+      <div class="flex items-center justify-between border-b border-gray-50 pb-3">
+        <span class="text-xs text-gray-400">ID de solicitud</span>
+        <span id="c-id" class="text-xs font-black text-navy-600 bg-navy-100 px-2.5 py-1 rounded-lg"></span>
+      </div>
+      <div class="flex items-center justify-between">
+        <span class="text-xs text-gray-400">Servicio</span>
+        <span id="c-averia" class="text-xs font-semibold text-gray-800 text-right max-w-44"></span>
+      </div>
+      <div class="flex items-center justify-between">
+        <span class="text-xs text-gray-400">Fecha</span>
+        <span id="c-fecha" class="text-xs font-semibold text-gray-800"></span>
+      </div>
+      <div class="flex items-center justify-between">
+        <span class="text-xs text-gray-400">Estado</span>
+        <span class="text-xs font-black text-amber-700 bg-amber-100 px-2.5 py-0.5 rounded-full">Solicitado</span>
+      </div>
+      <div class="flex items-center justify-between pt-1 border-t border-gray-50">
+        <span class="text-xs text-gray-400">Técnico asignado</span>
+        <span class="text-xs font-semibold text-gray-400 italic">Procesando en backstage...</span>
+      </div>
+    </div>
+
+    <!-- Barra de progreso (Backstage feedback) -->
+    <div class="mt-5 bg-white rounded-2xl shadow-sm p-4 text-left">
+      <div class="flex items-center gap-2 mb-2">
+        <div class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></div>
+        <p class="text-xs font-semibold text-gray-700">Estamos procesando tu solicitud de forma segura</p>
+      </div>
+      <p class="text-xs text-gray-400 ml-4">Esto tomará unos minutos. Te avisaremos por WhatsApp.</p>
+    </div>
+
+    <button onclick="irAEstado()"
+      class="w-full mt-5 bg-navy-600 text-white py-4 rounded-2xl font-bold text-sm shadow-lg">
+      Ver estado de mi solicitud
+    </button>
+    <button onclick="go('s-landing')" class="mt-3 text-sm text-gray-400 hover:text-gray-600">
+      Volver al inicio
+    </button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     PANTALLA 4 — PANEL DE ESTADO (Dashboard)
+══════════════════════════════════════════════════════ -->
+<div id="s-estado" class="hidden fade-in min-h-screen bg-gray-50">
+  <div class="max-w-lg mx-auto">
+
+    <!-- Header -->
+    <div class="bg-navy-600 px-5 pt-14 pb-6">
+      <button onclick="go('s-landing')" class="w-9 h-9 bg-white/20 rounded-full flex items-center justify-center text-white mb-4 text-lg">←</button>
+      <h1 class="text-white text-xl font-black">Panel de control</h1>
+      <p class="text-blue-200 text-sm mt-0.5">Consulta el estado de tu servicio</p>
+    </div>
+
+    <div class="px-5 py-5">
+      <!-- Buscador -->
+      <div class="bg-white rounded-2xl shadow-sm p-4 flex gap-3 mb-5">
+        <input type="tel" id="e-telefono" placeholder="Tu número de celular"
+          class="flex-1 px-4 py-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-navy-600"
+          onkeydown="if(event.key==='Enter') buscarEstado()" />
+        <button onclick="buscarEstado()"
+          class="bg-navy-600 text-white px-5 py-3 rounded-xl font-bold text-sm active:bg-navy-700 transition-colors">
+          Buscar
+        </button>
+      </div>
+
+      <!-- Estado de la búsqueda -->
+      <div id="e-loading" class="hidden text-center py-10">
+        <div class="w-8 h-8 border-4 border-navy-600 border-t-transparent rounded-full spin mx-auto mb-3"></div>
+        <p class="text-sm text-gray-400">Buscando tus solicitudes...</p>
+      </div>
+      <div id="e-vacio" class="hidden text-center py-12">
+        <p class="text-3xl mb-3">🔍</p>
+        <p class="text-gray-500 font-semibold text-sm">No encontramos solicitudes</p>
+        <p class="text-gray-400 text-xs mt-1">Verifica tu número o crea una nueva solicitud</p>
+        <button onclick="go('s-form')" class="mt-4 bg-navy-600 text-white px-5 py-2.5 rounded-xl text-sm font-bold">
+          Hacer una solicitud
+        </button>
+      </div>
+      <div id="e-resultados" class="space-y-4"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     SCRIPT
+══════════════════════════════════════════════════════ -->
+<script>
+const AT_KEY  = 'patz8C6VoSjQcHjRm.3e852575eb2be30734d700db478cd80d526375c5baf484bb509d7b737fae9560';
+const BASE    = 'appXYac9EOupHC4YB';
+const SOL_TBL = 'tbltUvwSV0M35qDTV';
+const URL     = `https://api.airtable.com/v0/${BASE}/${SOL_TBL}`;
+const HDR     = { 'Authorization': `Bearer ${AT_KEY}`, 'Content-Type': 'application/json' };
+
+const AVERIAS = [
+  'Laptop no enciende', 'Pantalla rota o sin imagen', 'Teclado o touchpad dañado',
+  'PC no enciende', 'Ensamblado de PC nueva', 'Cambio de disco duro / SSD',
+  'WiFi lento o sin señal', 'Configuración de router',
+  'Formateo e instalación de Windows', 'Eliminación de virus y malware',
+  'Recuperación de datos perdidos', 'Otro'
+];
+
+const STATUS_STYLE = {
+  'Solicitado': 'bg-amber-100 text-amber-700',
+  'Confirmado' : 'bg-blue-100 text-blue-700',
+  'En camino'  : 'bg-orange-100 text-orange-700',
+  'Completado' : 'bg-green-100 text-green-700',
+};
+
+const STEP_LABEL = ['Solicitado','Confirmado','En camino','Completado'];
+
+// ── Inicialización ───────────────────────────────────
+let selectedAveria = '';
+let lastPhone = '';
+
+document.getElementById('f-fecha').min = new Date().toISOString().split('T')[0];
+
+const avList = document.getElementById('averia-list');
+AVERIAS.forEach(a => {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.textContent = a;
+  b.className = 'averia-btn w-full text-left px-4 py-3 rounded-xl border border-gray-200 text-sm font-medium text-gray-700 bg-white hover:border-navy-600';
+  b.onclick = () => {
+    selectedAveria = a;
+    avList.querySelectorAll('.averia-btn').forEach(x => x.classList.remove('selected'));
+    b.classList.add('selected');
+  };
+  avList.appendChild(b);
+});
+
+// ── Navegación ───────────────────────────────────────
+function go(id) {
+  document.querySelectorAll('[id^="s-"]').forEach(el => {
+    el.classList.add('hidden');
+    el.classList.remove('fade-in');
+  });
+  const el = document.getElementById(id);
+  el.classList.remove('hidden');
+  setTimeout(() => el.classList.add('fade-in'), 10);
+  window.scrollTo(0, 0);
+}
+
+// ── Envío del formulario ─────────────────────────────
+async function submitForm(e) {
+  e.preventDefault();
+  if (!selectedAveria) { alert('Por favor selecciona el tipo de problema.'); return; }
+
+  const btn = document.getElementById('btn-submit');
+  btn.textContent = 'Enviando...';
+  btn.disabled = true;
+
+  const nombre   = document.getElementById('f-nombre').value.trim();
+  const telefono = document.getElementById('f-telefono').value.trim();
+  const direccion= document.getElementById('f-direccion').value.trim();
+  const fecha    = document.getElementById('f-fecha').value;
+  const hora     = document.getElementById('f-hora').value;
+
+  try {
+    const res = await fetch(URL, {
+      method: 'POST', headers: HDR,
+      body: JSON.stringify({ fields: {
+        NombreCliente: nombre, TelefonoCliente: telefono,
+        DireccionCliente: direccion, TipoAveria: selectedAveria,
+        Fecha: fecha, Hora: hora, Estado: 'Solicitado',
+        ReporteReparacion: '', Calificado: false,
+      }})
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error?.message || 'Error');
+
+    lastPhone = telefono;
+    document.getElementById('c-id').textContent    = '#' + data.id.slice(-6).toUpperCase();
+    document.getElementById('c-averia').textContent = selectedAveria;
+    document.getElementById('c-fecha').textContent  = fmtFecha(fecha);
+    go('s-confirmacion');
+  } catch (err) {
+    alert('Error al enviar la solicitud: ' + err.message);
+  } finally {
+    btn.textContent = 'Enviar mi solicitud →';
+    btn.disabled = false;
+  }
+}
+
+// ── Ir a estado desde confirmación ──────────────────
+function irAEstado() {
+  go('s-estado');
+  document.getElementById('e-telefono').value = lastPhone;
+  if (lastPhone) buscarEstado();
+}
+
+// ── Buscar estado ────────────────────────────────────
+async function buscarEstado() {
+  const phone = document.getElementById('e-telefono').value.trim();
+  if (!phone) return;
+
+  document.getElementById('e-loading').classList.remove('hidden');
+  document.getElementById('e-vacio').classList.add('hidden');
+  document.getElementById('e-resultados').innerHTML = '';
+
+  try {
+    const formula = encodeURIComponent(`{TelefonoCliente}="${phone}"`);
+    const res = await fetch(`${URL}?filterByFormula=${formula}&sort[0][field]=Fecha&sort[0][direction]=desc`, { headers: HDR });
+    const data = await res.json();
+    document.getElementById('e-loading').classList.add('hidden');
+
+    if (!data.records?.length) {
+      document.getElementById('e-vacio').classList.remove('hidden');
+      return;
+    }
+
+    const cont = document.getElementById('e-resultados');
+    data.records.forEach(r => {
+      const f = r.fields;
+      const id = '#' + r.id.slice(-6).toUpperCase();
+      const stepIdx = STEP_LABEL.indexOf(f.Estado);
+      const stStyle = STATUS_STYLE[f.Estado] || 'bg-gray-100 text-gray-600';
+
+      const card = document.createElement('div');
+      card.className = 'bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden';
+      card.innerHTML = `
+        <div class="px-4 pt-4 pb-3">
+          <div class="flex items-start justify-between gap-2 mb-1">
+            <div>
+              <p class="font-bold text-gray-900">${f.TecnicoNombre || 'Asignando técnico...'}</p>
+              <p class="text-sm text-gray-500 mt-0.5">${f.TipoAveria || ''}</p>
+            </div>
+            <span class="text-xs font-bold px-2.5 py-1 rounded-full flex-shrink-0 ${stStyle}">${f.Estado || 'Solicitado'}</span>
+          </div>
+          <p class="text-xs text-gray-400 mt-1">${f.Fecha ? fmtFecha(f.Fecha) : '—'} · ${f.Hora || '—'}</p>
+        </div>
+        <!-- Progress bar -->
+        <div class="px-4 pb-4">
+          <div class="flex items-center gap-1">
+            ${STEP_LABEL.map((s,i) => `
+              <div class="flex-1 h-1.5 rounded-full ${i <= stepIdx ? 'bg-navy-600' : 'bg-gray-100'}"></div>
+            `).join('')}
+          </div>
+          <div class="flex justify-between mt-1">
+            ${STEP_LABEL.map((s,i) => `
+              <span class="text-[9px] ${i <= stepIdx ? 'text-navy-600 font-semibold' : 'text-gray-300'}">${s}</span>
+            `).join('')}
+          </div>
+        </div>
+        ${f.DireccionCliente ? `
+        <div class="border-t border-gray-50 px-4 py-3">
+          <p class="text-xs text-gray-400">📍 ${f.DireccionCliente}</p>
+        </div>` : ''}
+        ${f.ReporteReparacion ? `
+        <div class="border-t border-gray-50 mx-4 mb-3 mt-0 bg-green-50 rounded-xl p-3">
+          <p class="text-xs font-bold text-green-700 mb-1">✓ Reporte del técnico</p>
+          <p class="text-xs text-gray-600 leading-relaxed">${f.ReporteReparacion}</p>
+        </div>` : ''}
+        <div class="border-t border-gray-50 px-4 py-2 flex justify-between">
+          <span class="text-xs text-gray-300">ID: ${id}</span>
+          <span class="text-xs text-gray-300">${f.Fecha || ''}</span>
+        </div>
+      `;
+      cont.appendChild(card);
+    });
+  } catch {
+    document.getElementById('e-loading').classList.add('hidden');
+    document.getElementById('e-vacio').classList.remove('hidden');
+  }
+}
+
+function fmtFecha(str) {
+  if (!str) return '';
+  return new Date(str + 'T00:00:00').toLocaleDateString('es-PE', { weekday:'long', day:'numeric', month:'long' });
+}
+</script>
+</body>
+</html>

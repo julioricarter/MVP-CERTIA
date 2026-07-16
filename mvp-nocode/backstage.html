@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Certia — Backstage · Panel de Operaciones</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: { extend: { colors: {
+        navy: { 50:'#f0f4f8', 100:'#dce8f1', 200:'#b9d1e3', 600:'#1e3a5f', 700:'#172d4a' }
+      }}}
+    }
+  </script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    * { font-family: 'Inter', sans-serif; box-sizing: border-box; }
+    .spin { animation: spin 1s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .fade-in { animation: fadeIn .2s ease; }
+    @keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
+  </style>
+</head>
+<body class="bg-gray-100 min-h-screen">
+
+<!-- ── LOGIN ─────────────────────────────────────────────────────────── -->
+<div id="login-screen" class="fixed inset-0 bg-navy-700 flex items-center justify-center z-50 fade-in">
+  <div class="w-full max-w-sm px-6">
+    <div class="text-center mb-8">
+      <div class="w-16 h-16 bg-white/10 rounded-2xl flex items-center justify-center mx-auto mb-4">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+        </svg>
+      </div>
+      <h1 class="text-white text-2xl font-black">Certia Backstage</h1>
+      <p class="text-blue-200 text-sm mt-1">Panel de Operaciones · Solo equipo</p>
+    </div>
+    <div class="space-y-3">
+      <input type="password" id="login-pass" placeholder="Contraseña del equipo"
+        class="w-full px-4 py-3.5 rounded-xl bg-white/10 text-white placeholder-white/40 border border-white/20 focus:outline-none focus:ring-2 focus:ring-white/50 text-sm"
+        onkeydown="if(event.key==='Enter') tryLogin()" />
+      <button onclick="tryLogin()"
+        class="w-full bg-white text-navy-700 py-3.5 rounded-xl font-black text-sm shadow-xl active:bg-gray-100 transition-colors">
+        Entrar al panel
+      </button>
+      <p id="login-err" class="text-red-300 text-xs text-center hidden">Contraseña incorrecta</p>
+    </div>
+  </div>
+</div>
+
+<!-- ── MAIN APP ───────────────────────────────────────────────────────── -->
+<div id="app" class="hidden">
+
+  <!-- Header -->
+  <header class="bg-navy-700 sticky top-0 z-40 shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 flex items-center justify-between h-14">
+      <div class="flex items-center gap-3">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+        </svg>
+        <span class="text-white font-black text-sm">Certia</span>
+        <span class="text-white/30 text-sm">·</span>
+        <span class="text-blue-200 text-sm font-semibold">Backstage</span>
+      </div>
+      <div class="flex items-center gap-3">
+        <div id="hdr-count" class="hidden bg-white/20 text-white text-xs font-bold px-2.5 py-1 rounded-full"></div>
+        <button onclick="loadAll()"
+          class="w-8 h-8 bg-white/10 rounded-lg flex items-center justify-center text-white/70 hover:bg-white/20 transition-colors"
+          title="Actualizar">
+          <svg id="refresh-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>
+          </svg>
+        </button>
+        <button onclick="logout()" class="text-white/40 text-xs hover:text-white/70 transition-colors">Salir</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-5">
+
+    <!-- Filter / search bar -->
+    <div class="flex flex-wrap gap-3 mb-5 items-center">
+      <div class="flex gap-2 flex-wrap">
+        <button onclick="setFilter('Todos')" data-filter="Todos"
+          class="filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-navy-600 text-white border border-navy-600">Todos</button>
+        <button onclick="setFilter('Solicitado')" data-filter="Solicitado"
+          class="filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold text-amber-700 border border-amber-300 bg-amber-50">Solicitado</button>
+        <button onclick="setFilter('Confirmado')" data-filter="Confirmado"
+          class="filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold text-blue-700 border border-blue-300 bg-blue-50">Confirmado</button>
+        <button onclick="setFilter('En camino')" data-filter="En camino"
+          class="filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold text-orange-700 border border-orange-300 bg-orange-50">En camino</button>
+        <button onclick="setFilter('Completado')" data-filter="Completado"
+          class="filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold text-green-700 border border-green-300 bg-green-50">Completado</button>
+      </div>
+      <input type="text" id="search-input" placeholder="Buscar cliente o avería..."
+        class="ml-auto px-4 py-2 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-navy-600 bg-white min-w-48"
+        oninput="renderCards()" />
+    </div>
+
+    <!-- Loading state -->
+    <div id="main-loading" class="text-center py-16 hidden">
+      <div class="w-10 h-10 border-4 border-navy-600 border-t-transparent rounded-full spin mx-auto mb-3"></div>
+      <p class="text-gray-400 text-sm">Cargando solicitudes desde Airtable...</p>
+    </div>
+    <div id="main-empty" class="text-center py-16 hidden">
+      <p class="text-4xl mb-3">📭</p>
+      <p class="text-gray-500 font-semibold">No hay solicitudes</p>
+      <p class="text-gray-400 text-sm mt-1">Las nuevas solicitudes aparecerán aquí automáticamente</p>
+    </div>
+
+    <!-- Cards grid -->
+    <div id="cards-grid" class="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"></div>
+  </div>
+</div>
+
+<!-- ── MODAL EDICIÓN ──────────────────────────────────────────────────── -->
+<div id="modal" class="fixed inset-0 bg-black/60 z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="closeModal(event)">
+  <div id="modal-body" class="bg-white w-full sm:max-w-md sm:rounded-2xl rounded-t-2xl max-h-screen overflow-y-auto fade-in" onclick="e=>e.stopPropagation()">
+    <!-- Modal header -->
+    <div class="sticky top-0 bg-navy-700 px-5 pt-4 pb-4 rounded-t-2xl flex items-start justify-between gap-2">
+      <div>
+        <p id="m-id" class="text-blue-200 text-xs font-mono"></p>
+        <p id="m-name" class="text-white font-black text-base leading-tight mt-0.5"></p>
+        <p id="m-averia" class="text-blue-200 text-sm"></p>
+      </div>
+      <button onclick="document.getElementById('modal').classList.add('hidden')"
+        class="w-8 h-8 bg-white/20 rounded-full flex items-center justify-center text-white flex-shrink-0 text-sm">✕</button>
+    </div>
+
+    <div class="px-5 py-5 space-y-5">
+      <!-- Info row -->
+      <div class="grid grid-cols-2 gap-3 text-sm">
+        <InfoCell id="m-fecha" label="Fecha" />
+        <InfoCell id="m-hora" label="Hora" />
+        <InfoCell id="m-tel" label="Celular" />
+        <InfoCell id="m-dir" label="Dirección" class-span="col-span-2" />
+      </div>
+      <div id="m-dir-container" class="hidden">
+        <p class="text-xs text-gray-400 mb-0.5">Dirección</p>
+        <p id="m-dir-val" class="text-sm text-gray-800 font-medium leading-snug"></p>
+      </div>
+
+      <!-- Estado -->
+      <div>
+        <label class="block text-xs font-bold text-gray-500 uppercase tracking-wide mb-2">Estado del servicio</label>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="setModalEstado('Solicitado')" data-estado="Solicitado"
+            class="estado-btn px-3 py-2.5 rounded-xl border text-xs font-bold text-amber-700 border-amber-200 bg-amber-50 hover:bg-amber-100 transition-colors">
+            🕐 Solicitado
+          </button>
+          <button type="button" onclick="setModalEstado('Confirmado')" data-estado="Confirmado"
+            class="estado-btn px-3 py-2.5 rounded-xl border text-xs font-bold text-blue-700 border-blue-200 bg-blue-50 hover:bg-blue-100 transition-colors">
+            ✅ Confirmado
+          </button>
+          <button type="button" onclick="setModalEstado('En camino')" data-estado="En camino"
+            class="estado-btn px-3 py-2.5 rounded-xl border text-xs font-bold text-orange-700 border-orange-200 bg-orange-50 hover:bg-orange-100 transition-colors">
+            🚗 En camino
+          </button>
+          <button type="button" onclick="setModalEstado('Completado')" data-estado="Completado"
+            class="estado-btn px-3 py-2.5 rounded-xl border text-xs font-bold text-green-700 border-green-200 bg-green-50 hover:bg-green-100 transition-colors">
+            🏁 Completado
+          </button>
+        </div>
+      </div>
+
+      <!-- Técnico asignado -->
+      <div>
+        <label class="block text-xs font-bold text-gray-500 uppercase tracking-wide mb-2">Técnico asignado</label>
+        <input type="text" id="m-tecnico" placeholder="Nombre del técnico"
+          class="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-navy-600" />
+      </div>
+
+      <!-- Reporte de reparación -->
+      <div>
+        <label class="block text-xs font-bold text-gray-500 uppercase tracking-wide mb-2">Reporte de reparación</label>
+        <textarea id="m-reporte" placeholder="Describe el trabajo realizado, partes cambiadas, recomendaciones..."
+          rows="4"
+          class="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-navy-600 resize-none"></textarea>
+      </div>
+
+      <!-- Botones -->
+      <div class="grid grid-cols-2 gap-3 pt-1">
+        <button onclick="document.getElementById('modal').classList.add('hidden')"
+          class="py-3.5 rounded-xl border border-gray-200 text-sm font-bold text-gray-500 hover:bg-gray-50 transition-colors">
+          Cancelar
+        </button>
+        <button id="m-save-btn" onclick="saveRecord()"
+          class="py-3.5 rounded-xl bg-navy-600 text-white text-sm font-black shadow-lg hover:bg-navy-700 transition-colors">
+          Confirmar Operación
+        </button>
+      </div>
+
+      <!-- WhatsApp quick link -->
+      <div id="m-wa" class="hidden border-t border-gray-100 pt-4">
+        <p class="text-xs text-gray-400 mb-2">Contactar al cliente</p>
+        <a id="m-wa-link" href="#" target="_blank"
+          class="flex items-center gap-2 bg-green-500 text-white px-4 py-3 rounded-xl text-sm font-bold hover:bg-green-600 transition-colors">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413z"/>
+          </svg>
+          Enviar mensaje por WhatsApp
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── SCRIPT ─────────────────────────────────────────────────────────── -->
+<script>
+const AT_KEY  = 'patz8C6VoSjQcHjRm.3e852575eb2be30734d700db478cd80d526375c5baf484bb509d7b737fae9560';
+const BASE    = 'appXYac9EOupHC4YB';
+const SOL_TBL = 'tbltUvwSV0M35qDTV';
+const URL     = `https://api.airtable.com/v0/${BASE}/${SOL_TBL}`;
+const HDR     = { 'Authorization': `Bearer ${AT_KEY}`, 'Content-Type': 'application/json' };
+
+const PASS    = 'certia2025';
+
+const STATUS_STYLE = {
+  'Solicitado': 'bg-amber-100 text-amber-700 border border-amber-200',
+  'Confirmado' : 'bg-blue-100 text-blue-700 border border-blue-200',
+  'En camino'  : 'bg-orange-100 text-orange-700 border border-orange-200',
+  'Completado' : 'bg-green-100 text-green-700 border border-green-200',
+};
+
+const STATUS_RING = {
+  'Solicitado': 'border-l-amber-400',
+  'Confirmado' : 'border-l-blue-400',
+  'En camino'  : 'border-l-orange-400',
+  'Completado' : 'border-l-green-400',
+};
+
+let allRecords = [];
+let activeFilter = 'Todos';
+let currentRecordId = '';
+let currentEstado = '';
+
+// ── Auth ────────────────────────────────────────────────────────────────
+function tryLogin() {
+  const val = document.getElementById('login-pass').value;
+  if (val === PASS) {
+    document.getElementById('login-screen').classList.add('hidden');
+    document.getElementById('app').classList.remove('hidden');
+    loadAll();
+  } else {
+    document.getElementById('login-err').classList.remove('hidden');
+    document.getElementById('login-pass').value = '';
+    document.getElementById('login-pass').focus();
+  }
+}
+function logout() {
+  document.getElementById('app').classList.add('hidden');
+  document.getElementById('login-screen').classList.remove('hidden');
+  document.getElementById('login-pass').value = '';
+}
+
+// ── Data fetch ──────────────────────────────────────────────────────────
+async function loadAll() {
+  document.getElementById('main-loading').classList.remove('hidden');
+  document.getElementById('main-empty').classList.add('hidden');
+  document.getElementById('cards-grid').innerHTML = '';
+  const icon = document.getElementById('refresh-icon');
+  icon.classList.add('spin');
+
+  try {
+    let all = [];
+    let offset = '';
+    do {
+      const q = offset ? `?offset=${offset}` : `?sort[0][field]=Fecha&sort[0][direction]=desc`;
+      const res = await fetch(URL + q, { headers: HDR });
+      const data = await res.json();
+      all = all.concat(data.records || []);
+      offset = data.offset || '';
+    } while (offset);
+
+    allRecords = all;
+
+    const pending = all.filter(r => r.fields.Estado !== 'Completado').length;
+    const hdr = document.getElementById('hdr-count');
+    if (pending > 0) {
+      hdr.textContent = pending + ' pendientes';
+      hdr.classList.remove('hidden');
+    } else {
+      hdr.classList.add('hidden');
+    }
+
+    renderCards();
+  } catch (err) {
+    alert('Error al cargar: ' + err.message);
+  } finally {
+    document.getElementById('main-loading').classList.add('hidden');
+    icon.classList.remove('spin');
+  }
+}
+
+// ── Render ──────────────────────────────────────────────────────────────
+function setFilter(f) {
+  activeFilter = f;
+  document.querySelectorAll('.filter-btn').forEach(b => {
+    const isActive = b.dataset.filter === f;
+    b.classList.toggle('ring-2', isActive);
+    b.classList.toggle('ring-offset-1', isActive);
+    b.classList.toggle('ring-navy-600', isActive);
+  });
+  renderCards();
+}
+
+function renderCards() {
+  const q = document.getElementById('search-input').value.toLowerCase();
+  let filtered = allRecords;
+
+  if (activeFilter !== 'Todos') {
+    filtered = filtered.filter(r => r.fields.Estado === activeFilter);
+  }
+  if (q) {
+    filtered = filtered.filter(r => {
+      const f = r.fields;
+      return (f.NombreCliente||'').toLowerCase().includes(q)
+          || (f.TipoAveria||'').toLowerCase().includes(q)
+          || (f.TecnicoNombre||'').toLowerCase().includes(q)
+          || (f.TelefonoCliente||'').includes(q);
+    });
+  }
+
+  const grid = document.getElementById('cards-grid');
+  const empty = document.getElementById('main-empty');
+
+  if (!filtered.length) {
+    grid.innerHTML = '';
+    empty.classList.remove('hidden');
+    return;
+  }
+  empty.classList.add('hidden');
+
+  grid.innerHTML = filtered.map(r => {
+    const f = r.fields;
+    const id = '#' + r.id.slice(-6).toUpperCase();
+    const sStyle = STATUS_STYLE[f.Estado] || 'bg-gray-100 text-gray-500 border border-gray-200';
+    const lStyle = STATUS_RING[f.Estado] || 'border-l-gray-300';
+    const isNew  = !f.TecnicoNombre && f.Estado === 'Solicitado';
+
+    return `
+      <div onclick="openModal('${r.id}')"
+        class="bg-white rounded-2xl shadow-sm hover:shadow-md transition-shadow cursor-pointer border border-gray-100 border-l-4 ${lStyle} overflow-hidden ${isNew ? 'ring-2 ring-amber-400 ring-offset-2' : ''}">
+        <div class="p-4">
+          <div class="flex items-start justify-between gap-2 mb-3">
+            <div class="flex-1 min-w-0">
+              <p class="font-black text-gray-900 text-sm truncate">${f.NombreCliente || '—'}</p>
+              <p class="text-xs text-gray-500 mt-0.5 truncate">${f.TipoAveria || '—'}</p>
+            </div>
+            <span class="text-xs font-bold px-2 py-0.5 rounded-full flex-shrink-0 ${sStyle}">${f.Estado || '?'}</span>
+          </div>
+
+          <div class="space-y-1.5 text-xs text-gray-500">
+            <div class="flex items-center gap-1.5">
+              <span>📅</span>
+              <span>${f.Fecha ? fmtFecha(f.Fecha) : '—'} · ${f.Hora || '—'}</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span>📍</span>
+              <span class="truncate">${f.DireccionCliente || '—'}</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span>📞</span>
+              <span>${f.TelefonoCliente || '—'}</span>
+            </div>
+            ${f.TecnicoNombre ? `
+            <div class="flex items-center gap-1.5 text-navy-600">
+              <span>🔧</span>
+              <span class="font-semibold">${f.TecnicoNombre}</span>
+            </div>` : `
+            <div class="flex items-center gap-1.5 text-amber-500">
+              <span>⚠️</span>
+              <span class="font-semibold">Sin técnico asignado</span>
+            </div>`}
+          </div>
+
+          ${f.ReporteReparacion ? `
+          <div class="mt-3 pt-3 border-t border-gray-50">
+            <p class="text-xs text-gray-400 italic line-clamp-2">${f.ReporteReparacion}</p>
+          </div>` : ''}
+
+          <div class="mt-3 pt-2 border-t border-gray-50 flex items-center justify-between">
+            <span class="text-xs text-gray-300 font-mono">${id}</span>
+            <span class="text-xs text-navy-600 font-bold">Editar →</span>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+// ── Modal ────────────────────────────────────────────────────────────────
+function openModal(id) {
+  const rec = allRecords.find(r => r.id === id);
+  if (!rec) return;
+  const f = rec.fields;
+  currentRecordId = id;
+  currentEstado = f.Estado || 'Solicitado';
+
+  document.getElementById('m-id').textContent = '#' + id.slice(-6).toUpperCase();
+  document.getElementById('m-name').textContent = f.NombreCliente || '—';
+  document.getElementById('m-averia').textContent = f.TipoAveria || '';
+  document.getElementById('m-tecnico').value = f.TecnicoNombre || '';
+  document.getElementById('m-reporte').value = f.ReporteReparacion || '';
+
+  // Mini info cells
+  setCell('m-fecha-label', 'Fecha'); setCell('m-fecha-val', f.Fecha ? fmtFecha(f.Fecha) : '—');
+  setCell('m-hora-label', 'Hora');   setCell('m-hora-val', f.Hora || '—');
+  setCell('m-tel-label', 'Celular'); setCell('m-tel-val', f.TelefonoCliente || '—');
+  document.getElementById('m-dir-val').textContent = f.DireccionCliente || '—';
+  document.getElementById('m-dir-container').classList.remove('hidden');
+
+  // Estado buttons
+  updateEstadoBtns(currentEstado);
+
+  // WhatsApp
+  const tel = (f.TelefonoCliente||'').replace(/\D/g,'');
+  if (tel) {
+    const msg = encodeURIComponent(
+      `Hola ${f.NombreCliente || ''}, te escribimos de Certia 🛡️. Tu solicitud de servicio (${f.TipoAveria || ''}) ya está siendo procesada. En breve te confirmamos la hora y el técnico asignado.`
+    );
+    document.getElementById('m-wa-link').href = `https://wa.me/51${tel}?text=${msg}`;
+    document.getElementById('m-wa').classList.remove('hidden');
+  } else {
+    document.getElementById('m-wa').classList.add('hidden');
+  }
+
+  document.getElementById('modal').classList.remove('hidden');
+}
+
+function setCell(labelId, text) {
+  const el = document.getElementById(labelId);
+  if (el) el.textContent = text;
+}
+
+function setModalEstado(est) {
+  currentEstado = est;
+  updateEstadoBtns(est);
+}
+
+function updateEstadoBtns(est) {
+  document.querySelectorAll('.estado-btn').forEach(b => {
+    const active = b.dataset.estado === est;
+    b.classList.toggle('ring-2', active);
+    b.classList.toggle('ring-offset-1', active);
+    b.classList.toggle('ring-navy-600', active);
+    b.style.opacity = active ? '1' : '0.55';
+  });
+}
+
+function closeModal(e) {
+  if (e.target === document.getElementById('modal')) {
+    document.getElementById('modal').classList.add('hidden');
+  }
+}
+
+// ── Save ─────────────────────────────────────────────────────────────────
+async function saveRecord() {
+  const btn = document.getElementById('m-save-btn');
+  btn.textContent = 'Guardando...';
+  btn.disabled = true;
+
+  try {
+    const tecnico = document.getElementById('m-tecnico').value.trim();
+    const reporte = document.getElementById('m-reporte').value.trim();
+
+    const res = await fetch(`${URL}/${currentRecordId}`, {
+      method: 'PATCH', headers: HDR,
+      body: JSON.stringify({ fields: {
+        Estado: currentEstado,
+        TecnicoNombre: tecnico,
+        ReporteReparacion: reporte,
+      }})
+    });
+    if (!res.ok) { const d = await res.json(); throw new Error(d.error?.message || 'Error'); }
+
+    // Update local record
+    const idx = allRecords.findIndex(r => r.id === currentRecordId);
+    if (idx >= 0) {
+      allRecords[idx].fields.Estado = currentEstado;
+      allRecords[idx].fields.TecnicoNombre = tecnico;
+      allRecords[idx].fields.ReporteReparacion = reporte;
+    }
+
+    document.getElementById('modal').classList.add('hidden');
+    renderCards();
+  } catch (err) {
+    alert('Error al guardar: ' + err.message);
+  } finally {
+    btn.textContent = 'Confirmar Operación';
+    btn.disabled = false;
+  }
+}
+
+// ── Util ─────────────────────────────────────────────────────────────────
+function fmtFecha(str) {
+  if (!str) return '';
+  return new Date(str + 'T00:00:00').toLocaleDateString('es-PE', { weekday:'short', day:'numeric', month:'short' });
+}
+
+// Auto-refresh every 60 s
+setInterval(() => { if (!document.getElementById('app').classList.contains('hidden')) loadAll(); }, 60000);
+</script>
+
+<!-- Inline info-cell helper (avoids JS DOM complexity) -->
+<template id="cell-tpl">
+  <div>
+    <p class="text-xs text-gray-400" id="{{label-id}}"></p>
+    <p class="text-sm font-semibold text-gray-800" id="{{val-id}}"></p>
+  </div>
+</template>
+
+<!-- Inline cells wired to modal -->
+<script>
+// Wire up simple label/val cells inside modal by id convention
+const CELLS = [
+  ['m-fecha', 'Fecha'], ['m-hora', 'Hora'], ['m-tel', 'Celular']
+];
+// They are already rendered as static HTML — just make setCell work by id
+function setCell(labelId, text) {
+  const el = document.getElementById(labelId);
+  if (el) el.textContent = text;
+}
+</script>
+
+<!-- Inject static info cells into modal -->
+<script>
+(function(){
+  const mb = document.getElementById('modal-body');
+  const infoDiv = mb.querySelector('.grid.grid-cols-2');
+  if (!infoDiv) return;
+  infoDiv.innerHTML = `
+    <div><p class="text-xs text-gray-400">Fecha</p><p id="m-fecha-val" class="text-sm font-semibold text-gray-800">—</p></div>
+    <div><p class="text-xs text-gray-400">Hora</p><p id="m-hora-val" class="text-sm font-semibold text-gray-800">—</p></div>
+    <div><p class="text-xs text-gray-400">Celular</p><p id="m-tel-val" class="text-sm font-semibold text-gray-800">—</p></div>
+  `;
+})();
+</script>
+</body>
+</html>
