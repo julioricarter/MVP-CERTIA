@@ -44,7 +44,7 @@ export default function TechnicianSearch() {
           <div className="flex items-center justify-between mb-1">
             <div>
               <p className="text-navy-200 text-sm font-medium">Hola, {user?.Nombre?.split(' ')[0] || 'Bienvenido'} 👋</p>
-              <h1 className="text-white text-2xl font-extrabold tracking-tight">Técnicos de cómputo verificados</h1>
+              <h1 className="text-white text-2xl font-extrabold tracking-tight">Técnicos verificados</h1>
             </div>
             <div className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center">
               <ShieldCheck size={20} className="text-verified" />

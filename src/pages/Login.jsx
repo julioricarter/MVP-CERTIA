@@ -65,7 +65,7 @@ export default function Login() {
         {/* Trust headline */}
         <div className="text-center mb-10 max-w-xs">
           <h2 className="text-xl font-bold text-white leading-tight">
-            Técnicos de cómputo verificados a domicilio en Trujillo
+            Técnicos verificados a domicilio en Trujillo
           </h2>
           <p className="text-navy-200 text-sm mt-2 leading-relaxed">
             Laptops, PCs, redes y software. Identidad verificada, puntualidad garantizada.
